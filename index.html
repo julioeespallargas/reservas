@@ -133,10 +133,13 @@ function calc(){let dias=0,obra=0,ext=0;const li=[];
 /* mensaje */
 const cuandoV=()=>S.d?may(fd(S.d,{weekday:"long",day:"numeric",month:"long"}))+", por la "+S.f:"Por acordar";
 let urls=[];
-function msg(){const c=S.otra?null:calc(),n=$("nom").value.trim(),t=$("nota").value.trim();return[`Hola${n?", soy "+n:""}. Quiero pedir una visita para una reforma.`,"",
- `Reforma: ${S.otra?$("desc").value.trim():S.q.map(q=>K[q]+(T[q].m?` (${S.m[q]} m²)`:"")).join(", ")}`,`Zona: ${$("bar").value.trim()}`,`Visita: ${cuandoV()}`,
- ...(c?[`Finca: ${OP.ano[S.ano].toLowerCase()}`,S.q.some(q=>q==="bano"||q==="cocina")&&`Cambiar tomas de sitio: ${OP.dist[S.dist].toLowerCase()}`,`Vivienda habitual de más de dos años: ${OP.viv[S.viv].toLowerCase()}`,`Empezar: ${OP.cuando[S.cuando].toLowerCase()}`,`Estilo: ${EST[S.est][0].toLowerCase()}`,`Precio orientativo: ${eur(c.lo)} a ${eur(c.hi)} de trabajo, IVA ${c.iva===.1?10:21} % incluido, más unos ${eur(c.mat)} de materiales`]:[]),
- t&&`Nota: ${t}`,fotos.length?`Fotos: ${fotos.length}`:"Fotos: ninguna",...urls].filter(x=>x!==false&&x!==""||x==="").filter((x,i)=>x||i===1).join("\n")}
+const GAL="https://julioeespallargas.github.io/reservas/fotos/#";
+function msg(){const c=S.otra?null:calc(),n=$("nom").value.trim(),z=$("bar").value.trim(),t=$("nota").value.trim(),hum=S.q.some(q=>q==="bano"||q==="cocina"),o=[];
+ o.push(`Hola, soy ${n}, de ${z}.`,S.d?`¿Puedes venir a verlo el *${fd(S.d,{weekday:"long",day:"numeric",month:"long"}).replace(",","")} por la ${S.f}*?`:"Quiero pedir una visita, *día por acordar*.","");
+ if(S.otra)o.push("*Reforma*",$("desc").value.trim());
+ else{o.push(...S.q.map(q=>`*${K[q]}*`+(T[q].m?`, ${S.m[q]} m²`:"")),`Estilo ${EST[S.est][0].toLowerCase()}`,S.ano===3?"Año de la finca: no lo sé":"Finca: "+OP.ano[S.ano].toLowerCase());
+  if(hum&&S.dist)o.push(S.dist===1?"Quiero mover tomas de agua":"Mover tomas de agua: no lo sé");if(S.viv)o.push("No es vivienda habitual de más de dos años");o.push("Empezar: "+OP.cuando[S.cuando].toLowerCase(),"","*Precio orientativo*",`Obra: ${eur(c.lo)} a ${eur(c.hi)}, con IVA`,`Materiales: unos ${eur(c.mat)}`)}
+ if(t)o.push("","*Nota*",t);if(urls.length)o.push("",`*Fotos (${urls.length})*`,GAL+COD+"."+urls.join(""));return o.join("\n")}
 /* pantallas */
 function chips(id){$(id).innerHTML=OP[id].map((t,i)=>`<button data-i="${i}" aria-pressed="${S[id]===i}">${t}</button>`).join("")}
 function pinta(foco){const F=FL(),n=F.indexOf(S.p);
@@ -168,8 +171,10 @@ $("f").onclick=e=>{const b=e.target.closest("[data-f]");if(b){S.f=b.dataset.f;si
 $("ma2").onclick=()=>{S.m2--;S.d="";cal()};$("ms").onclick=()=>{S.m2++;S.d="";cal()};$("hab").onclick=()=>{S.d="";S.f="";sig()};
 /* fotos: se reducen en el móvil (así pierden la ubicación) y solo se suben si el cliente acepta */
 const mini=f=>new Promise(ok=>{const u=URL.createObjectURL(f),g=new Image();g.onload=()=>{const k=Math.min(1,1600/Math.max(g.naturalWidth,g.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(g.naturalWidth*k);c.height=Math.round(g.naturalHeight*k);c.getContext("2d").drawImage(g,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok(b&&new File([b],"foto.jpg",{type:"image/jpeg"})),"image/jpeg",.82)};g.onerror=()=>{URL.revokeObjectURL(u);ok(null)};g.src=u});
-async function sube(f){const d=new FormData();d.append("file",f);d.append("upload_preset",PRESET);const a=new AbortController(),t=setTimeout(()=>a.abort(),45000);
- try{const x=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:"POST",body:d,signal:a.signal});if(!x.ok)throw 0;const u=(await x.json()).secure_url;if(!/^https:\/\/res\.cloudinary\.com\//.test(u))throw 0;return u}catch{return null}finally{clearTimeout(t)}}
+/* cada foto se guarda como código-letra; el código es aleatorio y la galería las junta en un solo enlace */
+const ABC="abcdefghijkmnpqrstuvwxyz23456789",COD=[...crypto.getRandomValues(new Uint8Array(14))].map(b=>ABC[b%32]).join("");let nf=0;
+async function sube(f){const l=ABC[nf++%32],d=new FormData();d.append("file",f);d.append("public_id",COD+"-"+l);d.append("upload_preset",PRESET);const a=new AbortController(),t=setTimeout(()=>a.abort(),45000);
+ try{const x=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:"POST",body:d,signal:a.signal});if(!x.ok)throw 0;const u=(await x.json()).secure_url;if(!/^https:\/\/res\.cloudinary\.com\//.test(u))throw 0;return l}catch{return null}finally{clearTimeout(t)}}
 function thumbs(){$("th").innerHTML=fotos.map((x,i)=>`<div><img src="${x.v}" alt="Foto ${i+1}"><button data-i="${i}" aria-label="Quitar foto ${i+1}">×</button></div>`).join("");$("sig4").textContent=fotos.length?`Seguir con ${fotos.length} ${fotos.length===1?"foto":"fotos"}`:"Seguir sin fotos"}
 $("fotos").onchange=async e=>{const l=[...e.target.files];e.target.value="";let mal=0;$("fm").textContent=l.length?"Preparando…":"";for(const f of l){if(fotos.length>=8)break;const c=await mini(f);if(c)fotos.push({c,v:URL.createObjectURL(c),u:null});else mal++}$("fm").textContent=mal?"Alguna foto no se ha podido abrir. Mándamela luego por WhatsApp.":fotos.length>=8?"Ya tienes 8, el máximo.":"";thumbs()};
 $("th").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const[x]=fotos.splice(+b.dataset.i,1);URL.revokeObjectURL(x.v);thumbs()};

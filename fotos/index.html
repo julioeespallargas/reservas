@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Fotos de la reforma</title><meta property="og:title" content="Fotos de la reforma"><meta property="og:description" content="Toca para verlas"><link rel="icon" href="../favicon.svg">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;padding:20px 16px 40px;max-width:1100px;margin:auto;background:light-dark(#fff,#0e1220);color:light-dark(#11162a,#f1f3fb);font:17px/1.5 system-ui,sans-serif}h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}p{margin:0 0 18px;color:light-dark(#565d75,#aab1c9)}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}a{display:block;border-radius:12px;overflow:hidden;background:light-dark(#e9eefc,#1b2340)}img{display:block;width:100%;height:auto}</style></head><body><h1>Fotos de la reforma</h1><p id="n">Cargando…</p><main id="g"></main>
+<script>
+const n=document.getElementById("n"),g=document.getElementById("g");
+function ver(){g.textContent="";const m=/^#([a-z0-9]{14})\.([a-z0-9]{1,32})$/.exec(location.hash);if(!m){n.textContent="El enlace no está completo. Pide que te lo reenvíen.";return}
+ const l=[...m[2]];let mal=0;const di=()=>{const k=l.length-mal;n.textContent=k?`${k} ${k===1?"foto":"fotos"}. Toca una para verla en grande.`:"Estas fotos ya no están disponibles."};di();
+ for(const x of l){const u=`https://res.cloudinary.com/qahj6lql/image/upload/${m[1]}-${x}.jpg`,a=document.createElement("a"),i=new Image();a.href=u;a.target="_blank";a.rel="noopener noreferrer";i.alt="Foto del cliente";i.onerror=()=>{a.remove();mal++;di()};i.src=u;a.append(i);g.append(a)}}
+addEventListener("hashchange",ver);ver();
+</script></body></html>
