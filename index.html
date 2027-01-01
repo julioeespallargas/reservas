@@ -88,6 +88,7 @@ header a{white-space:nowrap}@media(max-width:350px){header b{font-size:15px}.wa{
 /* ===== LO ÚNICO QUE TIENES QUE CAMBIAR ===== */
 const TEL="34650415067";          // tu móvil con 34 delante y sin espacios: "34600111222"
 const LLENO=[];          // lo que ya tienes ocupado: "2027-01-12" (todo el día), "2027-01-13 mañana", "2027-01-14 tarde"
+const AGENDA="https://script.google.com/macros/s/AKfycbzkSuQqg20sqi_cOJVj9AcvYdsYUrQHWuGZ2xgs7aHQ_nYMYUSvb_0h6x610SPN5lwN1A/exec";         // dirección /exec del script que lee tu Google Calendar; vacía = solo se usa LLENO
 const ANTELACION=2;      // días mínimos desde hoy hasta la primera visita
 const DIAS=90;            // hasta cuántos días vista se puede reservar
 /* =========================================== */
@@ -127,6 +128,8 @@ function cal(){if(S.m2==null)S.m2=inicio();const ds=del(S.m2);
  $("mt").textContent=may(ds[0].toLocaleDateString("es-ES",{month:"long",year:"numeric"}));$("ma2").disabled=S.m2<=0||!del(S.m2-1).some(abre);$("ms").disabled=S.m2>=ULT;
  $("d").innerHTML=["L","M","X","J","V","S","D"].map(x=>`<small aria-hidden="true">${x}</small>`).join("")+"<i></i>".repeat((ds[0].getDay()+6)%7)+ds.map(d=>{const k=key(d);return`<button data-d="${k}" ${abre(d)?"":"disabled"} aria-pressed="${S.d===k}" aria-label="${fd(k,{weekday:"long",day:"numeric",month:"long"})}">${d.getDate()}</button>`}).join("");
  $("f").innerHTML=S.d?`<b>${may(fd(S.d,{weekday:"long",day:"numeric",month:"long"}))}</b><div>${[["mañana","de 9 a 13 h"],["tarde","de 16 a 20 h"]].filter(x=>libre(S.d,x[0])).map(x=>`<button data-f="${x[0]}">${may(x[0])}<small>${x[1]}</small></button>`).join("")}</div>`:'<p class="m">Toca un día y elige mañana o tarde.</p>'}
+
+if(AGENDA)fetch(AGENDA).then(r=>r.json()).then(o=>{LLENO.push(...o.visitas);if(S.d&&(!abre(new Date(S.d+"T12:00"))||S.f&&!libre(S.d,S.f))&&S.p!=="env"){S.d="";S.f=""}if(!S.d)S.m2=null;cal()}).catch(()=>{}); // si falla, el calendario sale libre y confirmas tú por WhatsApp
 
 /* precio orientativo */
 function calc(){let dias=0,obra=0,ext=0;const li=[];
